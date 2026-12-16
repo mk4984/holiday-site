@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Maria's holiday site</title>
+  <title>Happy holidays from Maria!</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☃️</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,24 +70,13 @@
       font-weight: 500;
       text-align: center;
     }
-    .play {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin: 0 auto;
-      padding: 10px 20px;
-      border: 0;
-      border-radius: 999px;
-      background: #b3262d;
-      color: #fff;
-      font: 600 1rem/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-      cursor: pointer;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    .hint {
+      margin: 0;
+      text-align: center;
+      font-size: 0.95rem;
+      opacity: 0.85;
     }
-    .play:hover { background: #941e24; }
-    .play:disabled { opacity: 0.6; cursor: wait; }
-    .play-icon { font-size: 0.9rem; }
+    .hint[hidden] { display: none; }
     /* The YouTube player is kept off-screen: only its sound is used. */
     .audio-player {
       position: absolute;
@@ -279,12 +268,10 @@
     <use href="#tree" x="650" y="690" width="70" height="112"/>
   </svg>
   <div class="snowfall" aria-hidden="true"></div>
-  <h1>Maria's holiday site ☃️</h1>
+  <h1>Happy holidays from Maria! ☃️</h1>
   <section class="song" aria-labelledby="song-title">
     <h2 id="song-title">🎶 Leise rieselt der Schnee</h2>
-    <button class="play" id="play" type="button" disabled aria-pressed="false">
-      <span class="play-icon" aria-hidden="true">▶</span><span class="play-label">Lied abspielen</span>
-    </button>
+    <p class="hint" id="hint" hidden>Tippe irgendwo, um die Musik zu starten 🎵</p>
     <div class="audio-player" aria-hidden="true"><div id="yt-player"></div></div>
     <details>
       <summary>Liedtext</summary>
@@ -294,33 +281,36 @@
     </details>
   </section>
   <script>
-    // Song: a hidden YouTube player, controlled by the play button.
-    const playBtn = document.getElementById('play');
-    let player, playing = false;
-    function setPlaying(on) {
-      playing = on;
-      playBtn.setAttribute('aria-pressed', on);
-      playBtn.querySelector('.play-icon').textContent = on ? '❚❚' : '▶';
-      playBtn.querySelector('.play-label').textContent = on ? 'Pause' : 'Lied abspielen';
+    // Song: a hidden YouTube player that starts on its own.
+    // Browsers often block sound until the visitor has clicked or tapped the
+    // page once, so if autoplay is blocked we start on the first interaction.
+    const hint = document.getElementById('hint');
+    let player, started = false;
+    function start() {
+      if (!player || started) return;
+      player.playVideo();
     }
     window.onYouTubeIframeAPIReady = () => {
       player = new YT.Player('yt-player', {
         videoId: 'jxzpgxd6qSY',
         host: 'https://www.youtube-nocookie.com',
-        playerVars: { controls: 0, playsinline: 1 },
+        playerVars: { autoplay: 1, controls: 0, playsinline: 1 },
         events: {
-          onReady: () => { playBtn.disabled = false; },
+          onReady: () => {
+            start();
+            setTimeout(() => { if (!started) hint.hidden = false; }, 1500);
+          },
           onStateChange: (e) => {
-            if (e.data === YT.PlayerState.PLAYING) setPlaying(true);
-            else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) setPlaying(false);
+            if (e.data === YT.PlayerState.PLAYING) {
+              started = true;
+              hint.hidden = true;
+              for (const ev of ['pointerdown', 'keydown', 'touchstart']) removeEventListener(ev, start);
+            }
           }
         }
       });
     };
-    playBtn.addEventListener('click', () => {
-      if (!player) return;
-      playing ? player.pauseVideo() : player.playVideo();
-    });
+    for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, start);
     const api = document.createElement('script');
     api.src = 'https://www.youtube.com/iframe_api';
     document.head.appendChild(api);
