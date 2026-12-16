@@ -52,40 +52,6 @@
       letter-spacing: -0.02em;
       text-align: center;
     }
-    .fork-me {
-      position: fixed;
-      top: 0;
-      right: 0;
-      width: 170px;
-      height: 170px;
-      overflow: hidden;
-      z-index: 10;
-    }
-    .fork-me a {
-      position: absolute;
-      top: 55px;
-      right: -60px;
-      width: 260px;
-      padding: 7px 0;
-      transform: rotate(45deg);
-      background: #c0262d;
-      color: #fff;
-      font: 600 13px/1.2 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-      letter-spacing: 0.02em;
-      text-align: center;
-      text-decoration: none;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-      border-top: 1px dashed rgba(255, 255, 255, 0.6);
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.6);
-      outline-offset: -4px;
-    }
-    .fork-me a:hover { background: #a11d23; }
-    @media (max-width: 600px) {
-      .fork-me { width: 110px; height: 110px; }
-      .fork-me a { top: 28px; right: -78px; font-size: 11px; padding: 5px 0; }
-      h1 { padding: 0 44px; }
-    }
-
     /* Song card */
     .song {
       position: relative;
@@ -104,13 +70,32 @@
       font-weight: 500;
       text-align: center;
     }
-    .song iframe {
-      display: block;
-      width: 100%;
-      aspect-ratio: 16 / 9;
+    .play {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 auto;
+      padding: 10px 20px;
       border: 0;
-      border-radius: 8px;
-      background: #000;
+      border-radius: 999px;
+      background: #b3262d;
+      color: #fff;
+      font: 600 1rem/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+    .play:hover { background: #941e24; }
+    .play:disabled { opacity: 0.6; cursor: wait; }
+    .play-icon { font-size: 0.9rem; }
+    /* The YouTube player is kept off-screen: only its sound is used. */
+    .audio-player {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
     }
     .song details { margin-top: 8px; font-size: 0.95rem; }
     .song summary { cursor: pointer; text-align: center; }
@@ -168,7 +153,6 @@
   </style>
 </head>
 <body>
-  <div class="fork-me"><a id="fork-me" href="https://github.com/dmil/holiday-site/fork">Fork me on GitHub</a></div>
   <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
       <!-- A decorated Christmas tree, 100 wide x 160 tall, trunk at the bottom -->
@@ -298,13 +282,10 @@
   <h1>Maria's holiday site ☃️</h1>
   <section class="song" aria-labelledby="song-title">
     <h2 id="song-title">🎶 Leise rieselt der Schnee</h2>
-    <iframe
-      src="https://www.youtube-nocookie.com/embed/jxzpgxd6qSY"
-      title="Leise rieselt der Schnee (YouTube)"
-      loading="lazy"
-      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-      allowfullscreen
-      referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <button class="play" id="play" type="button" disabled aria-pressed="false">
+      <span class="play-icon" aria-hidden="true">▶</span><span class="play-label">Lied abspielen</span>
+    </button>
+    <div class="audio-player" aria-hidden="true"><div id="yt-player"></div></div>
     <details>
       <summary>Liedtext</summary>
       <p>Leise rieselt der Schnee,<br>still und starr ruht der See,<br>weihnachtlich glänzet der Wald:<br>Freue dich, Christkind kommt bald!</p>
@@ -313,10 +294,36 @@
     </details>
   </section>
   <script>
-    // On <user>.github.io/<repo>/, fork this copy so forks of forks join the tree too.
-    const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
-    const repo = location.pathname.split('/').filter(Boolean)[0];
-    if (m && repo) document.getElementById('fork-me').href = `https://github.com/${m[1]}/${repo}/fork`;
+    // Song: a hidden YouTube player, controlled by the play button.
+    const playBtn = document.getElementById('play');
+    let player, playing = false;
+    function setPlaying(on) {
+      playing = on;
+      playBtn.setAttribute('aria-pressed', on);
+      playBtn.querySelector('.play-icon').textContent = on ? '❚❚' : '▶';
+      playBtn.querySelector('.play-label').textContent = on ? 'Pause' : 'Lied abspielen';
+    }
+    window.onYouTubeIframeAPIReady = () => {
+      player = new YT.Player('yt-player', {
+        videoId: 'jxzpgxd6qSY',
+        host: 'https://www.youtube-nocookie.com',
+        playerVars: { controls: 0, playsinline: 1 },
+        events: {
+          onReady: () => { playBtn.disabled = false; },
+          onStateChange: (e) => {
+            if (e.data === YT.PlayerState.PLAYING) setPlaying(true);
+            else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) setPlaying(false);
+          }
+        }
+      });
+    };
+    playBtn.addEventListener('click', () => {
+      if (!player) return;
+      playing ? player.pauseVideo() : player.playVideo();
+    });
+    const api = document.createElement('script');
+    api.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(api);
 
     // Falling snow (skipped for people who prefer reduced motion).
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
