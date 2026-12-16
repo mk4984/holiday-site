@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>my holiday site</title>
+  <title>Maria's holiday site</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☃️</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,6 +16,7 @@
       --snow: #ffffff; --shade: #dfe9f2;
       --tree: #1f6b3a; --tree-dark: #185a30;
       --house: #a33c2f; --roof: #4a2b25;
+      --ice1: #9cc7e4; --ice2: #d8ebf7;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -25,16 +26,18 @@
         --snow: #e3eaf4; --shade: #b9c7da;
         --tree: #17502c; --tree-dark: #113f22;
         --house: #7a2e25; --roof: #2e1b17;
+        --ice1: #35557f; --ice2: #6d8fb8;
       }
     }
-    html, body { height: 100%; margin: 0; }
+    html, body { min-height: 100%; margin: 0; }
     body {
       display: grid;
       justify-items: center;
       align-content: start;
-      padding-top: 11vh;
+      gap: 20px;
+      padding: 9vh 0 32px;
       box-sizing: border-box;
-      overflow: hidden;
+      overflow-x: hidden;
       background: linear-gradient(var(--sky1), var(--sky2) 70%);
       color: var(--ink);
       font-family: "Fraunces", Georgia, serif;
@@ -77,6 +80,41 @@
       outline-offset: -4px;
     }
     .fork-me a:hover { background: #a11d23; }
+    @media (max-width: 600px) {
+      .fork-me { width: 110px; height: 110px; }
+      .fork-me a { top: 28px; right: -78px; font-size: 11px; padding: 5px 0; }
+      h1 { padding: 0 44px; }
+    }
+
+    /* Song card */
+    .song {
+      position: relative;
+      z-index: 3;
+      width: min(300px, 86vw);
+      padding: 12px;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--sky2) 72%, transparent);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 6px 24px rgba(10, 20, 40, 0.18);
+    }
+    .song h2 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      text-align: center;
+    }
+    .song iframe {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 0;
+      border-radius: 8px;
+      background: #000;
+    }
+    .song details { margin-top: 8px; font-size: 0.95rem; }
+    .song summary { cursor: pointer; text-align: center; }
+    .song p { margin: 10px 0 0; line-height: 1.45; text-align: center; }
 
     /* Winter scene */
     .scene {
@@ -96,6 +134,8 @@
     .roof { fill: var(--roof); }
     .t1 { fill: var(--tree); }
     .t2 { fill: var(--tree-dark); }
+    .ice1 { stop-color: var(--ice1); }
+    .ice2 { stop-color: var(--ice2); }
     .night { display: none; }
     @media (prefers-color-scheme: dark) {
       .night { display: inline; }
@@ -107,7 +147,7 @@
       top: -10px;
       border-radius: 50%;
       background: #fff;
-      box-shadow: 0 0 2px rgba(29, 42, 58, 0.35);
+      box-shadow: 0 0 3px rgba(29, 42, 58, 0.45);
       animation: fall linear infinite;
     }
     @keyframes fall {
@@ -161,6 +201,10 @@
         </g>
         <polygon points="50,2 53.5,11 63,11 55.5,16.5 58.5,26 50,20 41.5,26 44.5,16.5 37,11 46.5,11" fill="#f7c948" stroke="#e0a800" stroke-width="1"/>
       </symbol>
+      <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" class="ice1"/>
+        <stop offset="1" class="ice2"/>
+      </linearGradient>
       <clipPath id="far-clip">
         <path d="M0 560 L180 380 L300 470 L460 300 L620 480 L760 360 L900 500 L1080 280 L1240 460 L1380 340 L1600 520 V900 H0Z"/>
       </clipPath>
@@ -230,6 +274,15 @@
     <circle cx="943" cy="690" r="1.8" fill="#f2c14e"/>
     <ellipse class="snow" cx="935" cy="712" rx="120" ry="12"/>
 
+    <!-- Little frozen lake -->
+    <ellipse class="shade" cx="470" cy="748" rx="160" ry="30"/>
+    <ellipse cx="470" cy="746" rx="146" ry="23" fill="url(#ice)"/>
+    <g stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.7">
+      <path d="M380 740 H440 M470 750 H545 M410 757 H450"/>
+    </g>
+    <path class="snow" d="M318 740 Q340 728 362 736 Q372 726 392 731 L380 742 Z"/>
+    <path class="snow" d="M560 732 Q586 724 604 734 Q616 738 624 746 L590 742 Z"/>
+
     <!-- Foreground snow drift -->
     <path class="shade" d="M0 806 C300 744 620 800 900 770 S1400 748 1600 786 V900 H0Z"/>
     <path class="snow" d="M0 820 C300 764 620 814 900 788 S1400 766 1600 800 V900 H0Z"/>
@@ -239,10 +292,26 @@
     <use href="#tree" x="80" y="590" width="150" height="240"/>
     <use href="#tree" x="1210" y="625" width="110" height="176"/>
     <use href="#tree" x="1380" y="580" width="160" height="256"/>
-    <use href="#tree" x="560" y="690" width="70" height="112"/>
+    <use href="#tree" x="650" y="690" width="70" height="112"/>
   </svg>
   <div class="snowfall" aria-hidden="true"></div>
-  <h1>my holiday site ☃️</h1>
+  <h1>Maria's holiday site ☃️</h1>
+  <section class="song" aria-labelledby="song-title">
+    <h2 id="song-title">🎶 Leise rieselt der Schnee</h2>
+    <iframe
+      src="https://www.youtube-nocookie.com/embed/jxzpgxd6qSY"
+      title="Leise rieselt der Schnee (YouTube)"
+      loading="lazy"
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+      allowfullscreen
+      referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <details>
+      <summary>Liedtext</summary>
+      <p>Leise rieselt der Schnee,<br>still und starr ruht der See,<br>weihnachtlich glänzet der Wald:<br>Freue dich, Christkind kommt bald!</p>
+      <p>In den Herzen ist's warm,<br>still schweigt Kummer und Harm,<br>Sorge des Lebens verhallt:<br>Freue dich, Christkind kommt bald!</p>
+      <p>Bald ist heilige Nacht,<br>Chor der Engel erwacht,<br>hört nur, wie lieblich es schallt:<br>Freue dich, Christkind kommt bald!</p>
+    </details>
+  </section>
   <script>
     // On <user>.github.io/<repo>/, fork this copy so forks of forks join the tree too.
     const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
@@ -252,13 +321,13 @@
     // Falling snow (skipped for people who prefer reduced motion).
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const sky = document.querySelector('.snowfall');
-      for (let i = 0; i < 90; i++) {
+      for (let i = 0; i < 150; i++) {
         const f = document.createElement('span');
-        const size = 2 + Math.random() * 5;
+        const size = 3 + Math.random() * 6;
         f.className = 'flake';
         f.style.left = Math.random() * 100 + 'vw';
         f.style.width = f.style.height = size + 'px';
-        f.style.opacity = 0.5 + Math.random() * 0.5;
+        f.style.opacity = 0.7 + Math.random() * 0.3;
         f.style.setProperty('--drift', (Math.random() * 120 - 60) + 'px');
         f.style.animationDuration = (8 + Math.random() * 10) + 's';
         f.style.animationDelay = -Math.random() * 18 + 's';
