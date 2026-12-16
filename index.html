@@ -9,17 +9,39 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&display=swap" rel="stylesheet">
   <style>
-    :root { --bg: #f6f1e7; --ink: #1d2a3a; }
-    @media (prefers-color-scheme: dark) { :root { --bg: #0e1626; --ink: #f3efe6; } }
+    :root {
+      --ink: #1d2a3a;
+      --sky1: #b9d4ea; --sky2: #eef3f6;
+      --far: #a3b8ce; --mid: #7189a2; --cap: #ffffff;
+      --snow: #ffffff; --shade: #dfe9f2;
+      --tree: #1f6b3a; --tree-dark: #185a30;
+      --house: #a33c2f; --roof: #4a2b25;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ink: #f3efe6;
+        --sky1: #0a1222; --sky2: #2a3c63;
+        --far: #3b4e70; --mid: #2a3955; --cap: #dfe7f2;
+        --snow: #e3eaf4; --shade: #b9c7da;
+        --tree: #17502c; --tree-dark: #113f22;
+        --house: #7a2e25; --roof: #2e1b17;
+      }
+    }
     html, body { height: 100%; margin: 0; }
     body {
       display: grid;
-      place-items: center;
-      background: var(--bg);
+      justify-items: center;
+      align-content: start;
+      padding-top: 11vh;
+      box-sizing: border-box;
+      overflow: hidden;
+      background: linear-gradient(var(--sky1), var(--sky2) 70%);
       color: var(--ink);
       font-family: "Fraunces", Georgia, serif;
     }
     h1 {
+      position: relative;
+      z-index: 2;
       margin: 0;
       padding: 0 16px;
       font-size: clamp(2rem, 8vw, 4.5rem);
@@ -55,16 +77,194 @@
       outline-offset: -4px;
     }
     .fork-me a:hover { background: #a11d23; }
+
+    /* Winter scene */
+    .scene {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 78vh;
+      z-index: 0;
+    }
+    .far { fill: var(--far); }
+    .mid { fill: var(--mid); }
+    .cap { fill: var(--cap); }
+    .snow { fill: var(--snow); }
+    .shade { fill: var(--shade); }
+    .house { fill: var(--house); }
+    .roof { fill: var(--roof); }
+    .t1 { fill: var(--tree); }
+    .t2 { fill: var(--tree-dark); }
+    .night { display: none; }
+    @media (prefers-color-scheme: dark) {
+      .night { display: inline; }
+      .window { filter: drop-shadow(0 0 10px #ffc35a); }
+    }
+    .snowfall { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+    .flake {
+      position: absolute;
+      top: -10px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 2px rgba(29, 42, 58, 0.35);
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      to { transform: translate(var(--drift), 110vh); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .smoke { animation: rise 6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+      .smoke:nth-of-type(2) { animation-delay: -2s; }
+      .smoke:nth-of-type(3) { animation-delay: -4s; }
+      .twinkle { animation: twinkle 1.6s ease-in-out infinite alternate; }
+      .twinkle:nth-of-type(2n) { animation-delay: -0.8s; }
+    }
+    @keyframes rise {
+      from { transform: translate(0, 0) scale(0.6); opacity: 0.7; }
+      to { transform: translate(30px, -110px) scale(2.2); opacity: 0; }
+    }
+    @keyframes twinkle { from { opacity: 1; } to { opacity: 0.45; } }
   </style>
 </head>
 <body>
   <div class="fork-me"><a id="fork-me" href="https://github.com/dmil/holiday-site/fork">Fork me on GitHub</a></div>
+  <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <!-- A decorated Christmas tree, 100 wide x 160 tall, trunk at the bottom -->
+      <symbol id="tree" viewBox="0 0 100 160">
+        <rect x="43" y="138" width="14" height="22" fill="#6b4226"/>
+        <polygon class="t2" points="50,72 0,145 100,145"/>
+        <polygon class="t1" points="50,42 8,112 92,112"/>
+        <polygon class="t2" points="50,16 16,78 84,78"/>
+        <path class="snow" d="M0 145 Q12 138 22 144 Q34 136 46 143 Q58 136 70 143 Q82 137 100 145 Z"/>
+        <path class="snow" d="M8 112 Q20 106 30 111 Q44 104 56 110 Q70 104 92 112 Z"/>
+        <path class="snow" d="M16 78 Q28 72 40 77 Q52 71 64 76 Q74 72 84 78 Z"/>
+        <g fill="none" stroke="#f2c14e" stroke-width="2.5" stroke-linecap="round">
+          <path d="M27 58 Q50 70 73 54"/>
+          <path d="M19 94 Q50 108 81 88"/>
+          <path d="M10 128 Q50 144 90 122"/>
+        </g>
+        <g>
+          <circle class="twinkle" cx="34" cy="63" r="4.5" fill="#d7263d"/>
+          <circle class="twinkle" cx="62" cy="62" r="4.5" fill="#2e86de"/>
+          <circle class="twinkle" cx="48" cy="48" r="4" fill="#f2c14e"/>
+          <circle class="twinkle" cx="26" cy="99" r="5" fill="#f2c14e"/>
+          <circle class="twinkle" cx="50" cy="104" r="5" fill="#d7263d"/>
+          <circle class="twinkle" cx="74" cy="94" r="5" fill="#9b5de5"/>
+          <circle class="twinkle" cx="42" cy="84" r="4" fill="#2e86de"/>
+          <circle class="twinkle" cx="18" cy="132" r="5" fill="#2e86de"/>
+          <circle class="twinkle" cx="40" cy="139" r="5" fill="#9b5de5"/>
+          <circle class="twinkle" cx="64" cy="137" r="5" fill="#f2c14e"/>
+          <circle class="twinkle" cx="84" cy="127" r="5" fill="#d7263d"/>
+          <circle class="twinkle" cx="62" cy="120" r="4" fill="#ffffff"/>
+        </g>
+        <polygon points="50,2 53.5,11 63,11 55.5,16.5 58.5,26 50,20 41.5,26 44.5,16.5 37,11 46.5,11" fill="#f7c948" stroke="#e0a800" stroke-width="1"/>
+      </symbol>
+      <clipPath id="far-clip">
+        <path d="M0 560 L180 380 L300 470 L460 300 L620 480 L760 360 L900 500 L1080 280 L1240 460 L1380 340 L1600 520 V900 H0Z"/>
+      </clipPath>
+      <clipPath id="mid-clip">
+        <path d="M0 640 L140 520 L260 590 L420 440 L560 600 L700 500 L820 580 L980 430 L1120 590 L1260 480 L1400 600 L1600 470 V900 H0Z"/>
+      </clipPath>
+    </defs>
+
+    <!-- Night sky: moon and stars (dark mode only) -->
+    <g class="night">
+      <circle cx="1330" cy="150" r="42" fill="#f3efe6"/>
+      <circle cx="1348" cy="138" r="38" fill="var(--sky1)"/>
+      <g fill="#fff">
+        <circle class="twinkle" cx="200" cy="120" r="2"/>
+        <circle class="twinkle" cx="420" cy="70" r="1.6"/>
+        <circle class="twinkle" cx="640" cy="160" r="2.2"/>
+        <circle class="twinkle" cx="880" cy="90" r="1.6"/>
+        <circle class="twinkle" cx="1050" cy="190" r="2"/>
+        <circle class="twinkle" cx="1180" cy="60" r="1.8"/>
+        <circle class="twinkle" cx="1500" cy="230" r="2"/>
+        <circle class="twinkle" cx="90" cy="260" r="1.6"/>
+      </g>
+    </g>
+
+    <!-- Distant mountains with snowcaps -->
+    <path class="far" d="M0 560 L180 380 L300 470 L460 300 L620 480 L760 360 L900 500 L1080 280 L1240 460 L1380 340 L1600 520 V900 H0Z"/>
+    <path class="cap" clip-path="url(#far-clip)" d="M0 0 H1600 V420 L1560 410 L1520 428 L1480 404 L1440 422 L1400 400 L1360 420 L1320 398 L1280 418 L1240 402 L1200 424 L1160 396 L1120 418 L1080 392 L1040 414 L1000 398 L960 420 L920 400 L880 418 L840 396 L800 416 L760 398 L720 420 L680 400 L640 418 L600 396 L560 414 L520 392 L480 412 L440 394 L400 418 L360 400 L320 420 L280 402 L240 418 L200 398 L160 420 L120 404 L80 422 L40 406 L0 420Z"/>
+
+    <!-- Nearer mountains with snowcaps -->
+    <path class="mid" d="M0 640 L140 520 L260 590 L420 440 L560 600 L700 500 L820 580 L980 430 L1120 590 L1260 480 L1400 600 L1600 470 V900 H0Z"/>
+    <path class="cap" clip-path="url(#mid-clip)" d="M0 0 H1600 V530 L1570 518 L1540 534 L1500 512 L1460 530 L1420 514 L1380 532 L1340 508 L1300 526 L1260 510 L1220 530 L1180 512 L1140 528 L1100 506 L1060 524 L1020 508 L980 526 L940 504 L900 522 L860 508 L820 528 L780 510 L740 526 L700 508 L660 530 L620 512 L580 528 L540 506 L500 524 L460 508 L420 526 L380 504 L340 522 L300 508 L260 528 L220 512 L180 530 L140 514 L100 532 L60 516 L20 532 L0 524Z"/>
+
+    <!-- Snowy ground -->
+    <path class="shade" d="M0 712 C250 650 450 700 650 688 S1050 650 1250 690 S1500 700 1600 676 V900 H0Z"/>
+    <path class="snow" d="M0 730 C260 680 460 720 660 708 S1060 676 1260 710 S1500 720 1600 700 V900 H0Z"/>
+
+    <!-- Trees behind the house -->
+    <use href="#tree" x="738" y="626" width="56" height="90"/>
+    <use href="#tree" x="1046" y="620" width="62" height="99"/>
+
+    <!-- House -->
+    <rect x="970" y="560" width="20" height="46" fill="#6b4a3f"/>
+    <rect x="967" y="555" width="26" height="8" rx="4" class="snow"/>
+    <g fill="#e9eef3" opacity="0.8">
+      <circle class="smoke" cx="980" cy="540" r="9"/>
+      <circle class="smoke" cx="980" cy="540" r="9"/>
+      <circle class="smoke" cx="980" cy="540" r="9"/>
+    </g>
+    <rect class="house" x="860" y="615" width="150" height="95"/>
+    <polygon class="house" points="860,616 935,562 1010,616"/>
+    <circle cx="935" cy="596" r="9" fill="#ffd27a" class="window"/>
+    <path d="M935 587 V605 M926 596 H944" stroke="#5a2e22" stroke-width="2.5"/>
+    <polygon class="roof" points="836,628 935,552 1034,628 1022,634 935,568 848,634"/>
+    <path class="snow" d="M834 626 L935 546 L1036 626 Q1030 636 1022 630 Q1016 640 1010 626 L935 566 L862 626 Q856 640 850 630 Q842 636 834 626 Z"/>
+    <g class="window" fill="#ffd27a">
+      <rect x="876" y="642" width="34" height="28" rx="2"/>
+      <rect x="960" y="642" width="34" height="28" rx="2"/>
+    </g>
+    <g stroke="#5a2e22" stroke-width="3">
+      <path d="M893 642 V670 M876 656 H910 M977 642 V670 M960 656 H994"/>
+    </g>
+    <rect x="874" y="670" width="38" height="5" class="snow"/>
+    <rect x="958" y="670" width="38" height="5" class="snow"/>
+    <rect x="921" y="662" width="28" height="48" rx="3" fill="#5a2e22"/>
+    <circle cx="935" cy="678" r="7" fill="none" stroke="#2f8f4e" stroke-width="4"/>
+    <circle cx="935" cy="685" r="2.5" fill="#d7263d"/>
+    <circle cx="943" cy="690" r="1.8" fill="#f2c14e"/>
+    <ellipse class="snow" cx="935" cy="712" rx="120" ry="12"/>
+
+    <!-- Foreground snow drift -->
+    <path class="shade" d="M0 806 C300 744 620 800 900 770 S1400 748 1600 786 V900 H0Z"/>
+    <path class="snow" d="M0 820 C300 764 620 814 900 788 S1400 766 1600 800 V900 H0Z"/>
+
+    <!-- Foreground trees -->
+    <use href="#tree" x="260" y="610" width="100" height="160"/>
+    <use href="#tree" x="80" y="590" width="150" height="240"/>
+    <use href="#tree" x="1210" y="625" width="110" height="176"/>
+    <use href="#tree" x="1380" y="580" width="160" height="256"/>
+    <use href="#tree" x="560" y="690" width="70" height="112"/>
+  </svg>
+  <div class="snowfall" aria-hidden="true"></div>
   <h1>my holiday site ☃️</h1>
   <script>
     // On <user>.github.io/<repo>/, fork this copy so forks of forks join the tree too.
     const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
     const repo = location.pathname.split('/').filter(Boolean)[0];
     if (m && repo) document.getElementById('fork-me').href = `https://github.com/${m[1]}/${repo}/fork`;
+
+    // Falling snow (skipped for people who prefer reduced motion).
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const sky = document.querySelector('.snowfall');
+      for (let i = 0; i < 90; i++) {
+        const f = document.createElement('span');
+        const size = 2 + Math.random() * 5;
+        f.className = 'flake';
+        f.style.left = Math.random() * 100 + 'vw';
+        f.style.width = f.style.height = size + 'px';
+        f.style.opacity = 0.5 + Math.random() * 0.5;
+        f.style.setProperty('--drift', (Math.random() * 120 - 60) + 'px');
+        f.style.animationDuration = (8 + Math.random() * 10) + 's';
+        f.style.animationDelay = -Math.random() * 18 + 's';
+        sky.appendChild(f);
+      }
+    }
   </script>
 </body>
 </html>
